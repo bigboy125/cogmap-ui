@@ -8,6 +8,7 @@ import Bugs from './views/Bugs.vue'
 import Recipes from './views/Recipes.vue'
 import Timeline from './views/Timeline.vue'
 import RetryLog from './views/RetryLog.vue'
+import Todo from './views/Todo.vue'
 
 export const NAV = [
   { path: '/', name: 'Dashboard', label: '仪表盘', icon: '◆', component: Dashboard },
@@ -21,7 +22,15 @@ export const NAV = [
   { path: '/retry-log', name: 'RetryLog', label: '重试日志', icon: '↻', component: RetryLog }
 ]
 
+// 隐藏路由 (不进 NAV 不在侧栏显示) — 新会话 AI 接续开发
+const HIDDEN_ROUTES = [
+  { path: '/todo', name: 'Todo', component: Todo }
+]
+
 export default createRouter({
   history: createWebHashHistory(),
-  routes: NAV.map(({ path, name, component }) => ({ path, name, component }))
+  routes: [
+    ...NAV.map(({ path, name, component }) => ({ path, name, component })),
+    ...HIDDEN_ROUTES
+  ]
 })
