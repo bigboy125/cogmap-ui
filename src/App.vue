@@ -12,6 +12,8 @@ const currentTitle = computed(() => {
   return item?.label || 'CogMap'
 })
 
+const intelUrl = `${import.meta.env.BASE_URL}intel.json`
+
 onMounted(() => intel.load())
 </script>
 
@@ -48,9 +50,11 @@ onMounted(() => intel.load())
     <main class="flex-1 flex flex-col overflow-hidden">
       <header class="bg-white border-b px-8 py-4 flex items-center justify-between">
         <h1 class="text-lg font-semibold">{{ currentTitle }}</h1>
-        <div class="text-xs text-slate-500" v-if="intel.data">
-          数据源: <code class="font-mono">/intel.json</code>
-          <span v-if="intel.app_meta">· {{ intel.app_meta.name }}</span>
+        <div class="text-xs text-slate-500 flex items-center gap-2" v-if="intel.data">
+          <span>数据源:</span>
+          <code class="font-mono bg-slate-100 px-2 py-0.5 rounded">{{ intelUrl }}</code>
+          <span v-if="intel.app_meta">·</span>
+          <span v-if="intel.app_meta" class="font-semibold text-slate-700">{{ intel.app_meta.name }}</span>
         </div>
       </header>
 
