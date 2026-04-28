@@ -1,18 +1,25 @@
 /**
- * INTEL store — 一次 fetch /intel.json, 暴露 reactive state + getter.
+ * INTEL store — 一次 fetch intel.json, 暴露 reactive state + getter.
  *
  * Q4 双形态兼容: 读 lesson 用 getLessonText/getLessonTags, 写 prefer object form.
+ *
+ * fetch URL 用 import.meta.env.BASE_URL 拼接, 兼容所有 base 路径:
+ * - dev (base='/'):              fetch '/intel.json'
+ * - GH Pages (base='/cogmap-ui/'): fetch '/cogmap-ui/intel.json'
+ * - Vercel /cogmap (base='/cogmap/'): fetch '/cogmap/intel.json'
  */
 
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+
+const DEFAULT_INTEL_URL = `${import.meta.env.BASE_URL}intel.json`
 
 export const useIntelStore = defineStore('intel', () => {
   const data = ref(null)
   const loading = ref(false)
   const error = ref(null)
 
-  async function load(url = '/intel.json') {
+  async function load(url = DEFAULT_INTEL_URL) {
     loading.value = true
     error.value = null
     try {
