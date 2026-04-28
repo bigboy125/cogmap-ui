@@ -131,11 +131,20 @@
     }
   ],
   "session_handoff": {
-    "_note": "cogmap-UI 项目接手 — 看 SPEC.md 5 步流程, 看 README 起步.",
+    "_note": "cogmap-UI 项目接手 — 看 HANDOFF.md + SPEC.md (五步流程), 看 README 起步.",
     "core_goal": "把 cogmap 方法论 + INTEL 数据 全部可视化, 让用户'看清楚'而不是只读 JSON",
+    "current_state": "v0.1.0 部署完成. 主入口 https://map.rigzin.top/cogmap/ (Vercel CLI 直推 baked 进 map-site/public/cogmap/), 备用 https://bigboy125.github.io/cogmap-ui/. 9 个页面, 4 张方法论 SVG 图, dashboard 真实数据渲染验证 ok.",
     "tech_stack": "Vue 3 + Vite + Pinia + Vue Router + Tailwind CDN + 内联 SVG diagrams",
-    "data_source": "../cogmap/INTEL.json (sibling 路径), 由 sync-intel.mjs 拷到 public/intel.json",
-    "next_session_first_action": "cd /Users/laoluo/老罗的项目/cogmap-UI && npm install && npm run dev. 浏览器开 http://127.0.0.1:5174 看 dashboard."
+    "data_source": "../cogmap/INTEL.json (sibling 路径) → sync-intel.mjs 拷到 public/intel.json (Vite serve). CI 用 GitHub raw fallback.",
+    "deploy": {
+      "primary": "https://map.rigzin.top/cogmap/ (Vercel — baked into map-site/public/cogmap/)",
+      "secondary": "https://bigboy125.github.io/cogmap-ui/ (GH Pages — auto via .github/workflows/deploy.yml)",
+      "vercel_cli_linked": "freestar8088-2811s-projects/rigzin-map (use 'vercel deploy --prod --yes' from map-site/)"
+    },
+    "open_issues_pending_user_review": [
+      "9 页面里只 dashboard 用户实测过 (彩色 stat / 交接卡 / 最近活动 ok). 其余 8 页 (methodology / roadmap / rules / lessons / bugs / recipes / timeline / retry-log) 待用户点击验证, 可能有 SVG 溢出 / Tailwind brand-600 自定义色不生效 / 文本太长等小问题"
+    ],
+    "next_session_first_action": "cd /Users/laoluo/老罗的项目/cogmap-UI && npm install && npm run dev. 浏览器开 http://127.0.0.1:5174 看 dashboard. 想发新版: COGMAP_BASE=/cogmap/ npm run build && cp -r dist/. ../仁珍千宝学习战/map-site/public/cogmap/ && cd ../仁珍千宝学习战/map-site && vercel deploy --prod --yes."
   },
   "app_meta": {
     "name": "cogmap-UI",
