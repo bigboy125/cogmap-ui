@@ -1,0 +1,5 @@
+{
+  "api_base": "file://./INTEL.json",
+  "project_name": "cogmap-UI",
+  "_doc": "cogmap-UI 项目自己的配置 — file:// 模式 dogfood. INTEL.json 在同目录."
+}

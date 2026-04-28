@@ -1,0 +1,134 @@
+{
+  "_schema_version": 2,
+  "_doc": "cogmap-UI 项目自身的 INTEL — 应用 cogmap 方法论 dogfood. 跟代码一起进 git, 任何 AI 接手能立即用 cogmap 工具.",
+  "rules": [
+    {
+      "text": "【UI-R1 数据真渲染】每个页面必须从 /intel.json 真拿数据, 不允许写死 mock 进生产代码",
+      "critical": true,
+      "applies_to": ["frontend", "data"]
+    },
+    {
+      "text": "【UI-R2 方法论可视化】Methodology 页是核心 deliverable, 4 张图 (三层 + SKILL + R20 + L3) 必须全部渲染, 不能空白",
+      "critical": true,
+      "applies_to": ["frontend", "methodology"]
+    },
+    {
+      "text": "【UI-R3 dogfood】cogmap-UI 自己用 cogmap — INTEL.json 在根, file:// 模式, 应用 SKILL 五步流程 (SPEC.md 即第 1-3 步)",
+      "critical": true,
+      "applies_to": ["methodology", "ai-collab"]
+    },
+    {
+      "text": "【UI-R4 sync-intel 强制】predev / prebuild 必须先跑 sync-intel.mjs 把 ../cogmap/INTEL.json 拷到 public/intel.json, 否则 fetch 404",
+      "critical": true,
+      "applies_to": ["build", "data"]
+    }
+  ],
+  "lessons": {
+    "vite-spa-setup": [
+      { "text": "Vue 3 Composition API + script setup 比 Options API 在 SPA 中代码量更少", "tags": ["vue", "frontend"] },
+      { "text": "Tailwind CDN (script tag) 比 npm 安装快得多, MVP 阶段够用; 生产再切 PostCSS plugin", "tags": ["tailwind", "build", "frontend"] },
+      { "text": "vite dev server 默认 5173 端口, 跟 cogmap 主项目某些工具冲突时改 5174", "tags": ["vite", "tooling"] }
+    ],
+    "data-loading": [
+      { "text": "浏览器不能直接 fetch file://, 必须通过 dev server 静态 serve. 故 sync-intel 脚本拷到 public/intel.json", "tags": ["frontend", "data", "build"] },
+      { "text": "Pinia store 用 setup 风格 (defineStore('id', () => {})) 比 options 风格更好类型推导", "tags": ["pinia", "vue", "state"] }
+    ],
+    "diagram-design": [
+      { "text": "MVP 用内联 SVG 画 4 张方法论图比引 Mermaid 更可控 — 不到 100 行 SVG/图就能搞定", "tags": ["svg", "frontend", "diagram"] },
+      { "text": "图的箭头用 marker 定义一次, 后续 path 引用 — 减少重复", "tags": ["svg", "diagram"] }
+    ],
+    "methodology-application": [
+      { "text": "建 cogmap-UI 本身就是 dogfood — SPEC.md = SKILL 第 1-3 步, 实现 = 第 5 步, R20 沉淀 = 完工时把本会话经验写进本 INTEL.lessons", "tags": ["methodology", "ai-collab", "dogfood"] }
+    ]
+  },
+  "bugs": {},
+  "recipes": [
+    {
+      "id": "add-new-view",
+      "scenario": "给 cogmap-UI 加新视图页 (例: 跨项目对比页)",
+      "triggers": ["新视图", "新页面", "加路由", "new view"],
+      "files": ["src/views/<NewView>.vue", "src/router.js", "src/components/Sidebar.vue"],
+      "skill_path": ".claude/skills/add-new-view/SKILL.md",
+      "confidence": "medium — 待编写 SKILL",
+      "estimatedTime": "30min"
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "U1",
+      "category": "setup",
+      "title": "Vite + Vue 3 + Pinia + Router 脚手架, 9 个路由跑通, dashboard 显示真实数字",
+      "priority": "p0",
+      "status": "in_progress",
+      "notes": "本会话推进中 (2026-04-28)"
+    },
+    {
+      "id": "U2",
+      "category": "feature",
+      "title": "Methodology 页 4 张方法论图 (三层 / SKILL / R20 / L3 retry)",
+      "priority": "p0",
+      "status": "in_progress"
+    },
+    {
+      "id": "U3",
+      "category": "feature",
+      "title": "Lessons 页 tag 过滤 (Q4 dogfood)",
+      "priority": "p1",
+      "status": "in_progress"
+    },
+    {
+      "id": "U4",
+      "category": "feature",
+      "title": "Roadmap Kanban 看板 (proposed → in_progress → blocked → done)",
+      "priority": "p1",
+      "status": "proposed"
+    },
+    {
+      "id": "U5",
+      "category": "deploy",
+      "title": "Vercel 部署 + 生产 build 验证",
+      "priority": "p2",
+      "status": "proposed"
+    },
+    {
+      "id": "U6",
+      "category": "feature",
+      "title": "切 HTTPS API 模式 (多项目支持的前置 — 等 cogmap 后端多项目化)",
+      "priority": "p2",
+      "status": "blocked",
+      "notes": "等 cogmap 后端先多项目化, UI 适配后再做"
+    },
+    {
+      "id": "U7",
+      "category": "feature",
+      "title": "编辑能力 (PUT 回 INTEL): 加 lesson / 改 rule / patch roadmap",
+      "priority": "p2",
+      "status": "proposed"
+    },
+    {
+      "id": "U8",
+      "category": "feature",
+      "title": "retry_log 实时监控 (SSE 流) — Q2 L3 retry 视觉化",
+      "priority": "p2",
+      "status": "proposed"
+    }
+  ],
+  "session_handoff": {
+    "_note": "cogmap-UI 项目接手 — 看 SPEC.md 5 步流程, 看 README 起步.",
+    "core_goal": "把 cogmap 方法论 + INTEL 数据 全部可视化, 让用户'看清楚'而不是只读 JSON",
+    "tech_stack": "Vue 3 + Vite + Pinia + Vue Router + Tailwind CDN + 内联 SVG diagrams",
+    "data_source": "../cogmap/INTEL.json (sibling 路径), 由 sync-intel.mjs 拷到 public/intel.json",
+    "next_session_first_action": "cd /Users/laoluo/老罗的项目/cogmap-UI && npm install && npm run dev. 浏览器开 http://127.0.0.1:5174 看 dashboard."
+  },
+  "app_meta": {
+    "name": "cogmap-UI",
+    "tagline": "CogMap 方法论可视化",
+    "license": "MIT",
+    "since": "2026-04-28",
+    "parent_project": "../cogmap"
+  },
+  "timeline": [
+    { "ts": "2026-04-28T08:30:00Z", "kind": "milestone", "summary": "项目启动: SPEC.md 写完 (SKILL 五步), 文件夹脚手架 + INTEL.json dogfood 就位." }
+  ],
+  "retry_log": []
+}

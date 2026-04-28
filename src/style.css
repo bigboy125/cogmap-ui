@@ -1,0 +1,24 @@
+/* 留给个性化覆盖, Tailwind CDN 已在 index.html 引入. */
+
+html, body, #app { height: 100%; }
+
+/* SVG 图表统一风格 */
+.diagram svg { display: block; max-width: 100%; height: auto; }
+.diagram text { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+.diagram .box { fill: #fff; stroke: #2563eb; stroke-width: 1.5; }
+.diagram .box-secondary { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1; }
+.diagram .arrow { stroke: #64748b; stroke-width: 1.5; fill: none; }
+.diagram .label { fill: #1e293b; font-size: 13px; }
+.diagram .label-sm { fill: #475569; font-size: 11px; }
+.diagram .label-emph { fill: #1d4ed8; font-weight: 600; }
+
+/* 标签 chip */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px;
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+}
+.chip-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.chip-danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.chip-success { background: #dcfce7; color: #166534; border-color: #86efac; }
+.chip-muted { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
