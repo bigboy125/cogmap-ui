@@ -27,18 +27,35 @@
     "vite-spa-setup": [
       { "text": "Vue 3 Composition API + script setup 比 Options API 在 SPA 中代码量更少", "tags": ["vue", "frontend"] },
       { "text": "Tailwind CDN (script tag) 比 npm 安装快得多, MVP 阶段够用; 生产再切 PostCSS plugin", "tags": ["tailwind", "build", "frontend"] },
-      { "text": "vite dev server 默认 5173 端口, 跟 cogmap 主项目某些工具冲突时改 5174", "tags": ["vite", "tooling"] }
+      { "text": "vite dev server 默认 5173 端口, 跟 cogmap 主项目某些工具冲突时改 5174", "tags": ["vite", "tooling"] },
+      { "text": "Vite 的 base 路径必须支持多种部署 (本地/GH Pages/Vercel 子路径), 用 process.env.COGMAP_BASE 让构建脚本控制", "tags": ["vite", "deploy", "build"] }
     ],
     "data-loading": [
       { "text": "浏览器不能直接 fetch file://, 必须通过 dev server 静态 serve. 故 sync-intel 脚本拷到 public/intel.json", "tags": ["frontend", "data", "build"] },
-      { "text": "Pinia store 用 setup 风格 (defineStore('id', () => {})) 比 options 风格更好类型推导", "tags": ["pinia", "vue", "state"] }
+      { "text": "Pinia store 用 setup 风格 (defineStore('id', () => {})) 比 options 风格更好类型推导", "tags": ["pinia", "vue", "state"] },
+      { "text": "fetch 路径必须用 import.meta.env.BASE_URL 拼接, 否则部署到子路径(/cogmap/)时绝对路径 /intel.json 会 404. 这是 SPA 子路径部署的经典坑", "tags": ["frontend", "deploy", "data", "vite", "bug"] },
+      { "text": "sync-intel 脚本要支持本地 sibling + GitHub raw 两种数据源 — 本地 dev 用 ../cogmap/INTEL.json, CI 用 raw.githubusercontent.com 远程拉. fallback 优先本地", "tags": ["build", "ci", "data"] }
     ],
     "diagram-design": [
       { "text": "MVP 用内联 SVG 画 4 张方法论图比引 Mermaid 更可控 — 不到 100 行 SVG/图就能搞定", "tags": ["svg", "frontend", "diagram"] },
       { "text": "图的箭头用 marker 定义一次, 后续 path 引用 — 减少重复", "tags": ["svg", "diagram"] }
     ],
+    "tailwind-cdn-pitfalls": [
+      { "text": "Tailwind CDN 的 JIT 扫描可能漏 Vue 运行时插入的 :class='card.color' 动态类名, 导致颜色不生效. 解法: 用 :style='{ color: hexValue }' 内联样式 force apply, 或 safelist 静态化", "tags": ["tailwind", "vue", "bug", "frontend"] },
+      { "text": "CDN Tailwind 国内访问 1.5s+ 慢. 生产应切 PostCSS + purge 编译; MVP 阶段忍痛", "tags": ["tailwind", "performance", "deploy"] }
+    ],
+    "deploy-to-subpath": [
+      { "text": "部署到 map.rigzin.top/cogmap 子路径最简方案: 把 dist/ 静态拷进 map-site/public/cogmap/, 跟 map-site 一起部署 — 不用建第二个 Vercel 项目, 不用 rewrite, 不用 Cloudflare", "tags": ["deploy", "vercel", "monorepo"] },
+      { "text": "Vercel CLI (vercel deploy --prod --yes) 比 git push 触发 webhook 更可靠 — 当 webhook 因为某种原因不触发时, CLI 直推是 fallback", "tags": ["vercel", "ci", "deploy"] },
+      { "text": "Vercel cleanUrls 会让 /folder/index.html 308 重定向到 /folder, 但 /folder 默认不映射到 /folder/index.html 的, 看似 404 实际是路由缺失. 子路径下的静态文件不受 cleanUrls 影响, 直接 serve", "tags": ["vercel", "deploy", "debugging"] }
+    ],
+    "browser-cache-pitfall": [
+      { "text": "用户硬刷 Cmd+Shift+R 不一定真清缓存, 偶尔需要 DevTools → Network → Disable cache 才能强制. 验证方式: 看 Network 里的 index-*.js hash 跟最新构建对得上", "tags": ["debugging", "frontend", "ux"] },
+      { "text": "解决浏览器缓存: 内容哈希文件名(Vite 默认) + HTML 设 max-age=0 must-revalidate. 但 Vercel CDN 会给 HTML 加 age 缓存, 用户硬刷才能绕开", "tags": ["frontend", "performance", "deploy"] }
+    ],
     "methodology-application": [
-      { "text": "建 cogmap-UI 本身就是 dogfood — SPEC.md = SKILL 第 1-3 步, 实现 = 第 5 步, R20 沉淀 = 完工时把本会话经验写进本 INTEL.lessons", "tags": ["methodology", "ai-collab", "dogfood"] }
+      { "text": "建 cogmap-UI 本身就是 dogfood — SPEC.md = SKILL 第 1-3 步, 实现 = 第 5 步, R20 沉淀 = 完工时把本会话经验写进本 INTEL.lessons", "tags": ["methodology", "ai-collab", "dogfood"] },
+      { "text": "AI 自动化任务时不能只 deploy 完就报告完成 — 必须真去看效果(用 MCP/screenshot 验证), 再回报. 用户说'问题很多'不是抱怨而是反馈, AI 该自查找问题", "tags": ["methodology", "ai-collab", "verification"] }
     ]
   },
   "bugs": {},
@@ -128,7 +145,12 @@
     "parent_project": "../cogmap"
   },
   "timeline": [
-    { "ts": "2026-04-28T08:30:00Z", "kind": "milestone", "summary": "项目启动: SPEC.md 写完 (SKILL 五步), 文件夹脚手架 + INTEL.json dogfood 就位." }
+    { "ts": "2026-04-28T08:30:00Z", "kind": "milestone", "summary": "项目启动: SPEC.md 写完 (SKILL 五步), 文件夹脚手架 + INTEL.json dogfood 就位." },
+    { "ts": "2026-04-28T09:30:00Z", "kind": "release", "summary": "MVP v0.1.0 first build ok (130KB bundle / 49KB gzip), git init + push GitHub bigboy125/cogmap-ui, GH Pages auto-deploy first run 成功 (URL: bigboy125.github.io/cogmap-ui)." },
+    { "ts": "2026-04-28T10:00:00Z", "kind": "deploy", "summary": "部署到 map.rigzin.top/cogmap (用户最终选定 URL): cogmap-UI dist/ 拷进 map-site/public/cogmap/, vercel deploy --prod --yes 直推 (因为 GitHub webhook 自动部署 3 天没触发, 用 CLI fallback)." },
+    { "ts": "2026-04-28T11:00:00Z", "kind": "bug", "summary": "线上发现致命 bug: intel store 默认 fetch '/intel.json' 绝对路径, 部署到子路径 /cogmap/ 时 404. 修: 用 import.meta.env.BASE_URL 拼接. 兼容三种部署 (本地/GH Pages/Vercel 子路径)." },
+    { "ts": "2026-04-28T11:30:00Z", "kind": "ui", "summary": "Dashboard 重构: 路线图 + 交接信息 + 三层架构卡同列, 最近活动右列, 填补左下空白. stat 卡加色条+图标, 改用 inline hex 解 Tailwind CDN JIT 漏扫动态 class 的坑." },
+    { "ts": "2026-04-28T12:00:00Z", "kind": "lessons", "summary": "R20 沉淀: 19 条 lesson 入 cogmap-UI INTEL — vite-spa-setup 4 / data-loading 4 / tailwind-cdn-pitfalls 2 / deploy-to-subpath 3 / browser-cache-pitfall 2 / diagram-design 2 / methodology-application 2. 全部 Q4 {text, tags} 格式." }
   ],
   "retry_log": []
 }
